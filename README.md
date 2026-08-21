@@ -1,90 +1,60 @@
 # Pucklytics
 
-Pucklytics is a mobile-first adult hockey league app built with Next.js and wrapped for native delivery with Capacitor.
+Pucklytics is a mobile first adult hockey league platform for teams, players, commissioners, and league communities. It combines team operations, communication, statistics, game information, draft tools, and film workflows in one application.
 
-## Local Web App
+**Live application:** [rinkratsapp.vercel.app](https://rinkratsapp.vercel.app)
 
-Run the web app locally:
+> Pucklytics is under active development. The web deployment demonstrates the current product experience, and the repository also contains a Capacitor iOS shell for future native distribution.
+
+## Current capabilities
+
+- Account sign up and login flows
+- Team switching and team specific dashboard experiences
+- League feed and bulletin workflows
+- Team and player statistics
+- Game and player detail pages
+- Team chat rooms
+- Commissioner controls
+- Draft management and player queues
+- Film and media views
+- Responsive mobile navigation and installable web application metadata
+- Capacitor based iOS project structure
+
+## Architecture
+
+The application uses Next.js and React for the web experience, Supabase for application services, and Capacitor to wrap the hosted product in an iOS shell. The interface is structured around team context so users can move between league and team specific information without losing their current workflow.
+
+## Technology
+
+- Next.js 16 and React 19
+- TypeScript
+- Supabase
+- Capacitor for iOS delivery
+- Tailwind CSS
+- Vercel
+
+## Run locally
 
 ```bash
+npm install
 npm run dev
 ```
 
 Then open [http://localhost:3000](http://localhost:3000).
 
-## Native App Shell
-
-This repo already includes a Capacitor iOS shell in [`ios/App`](./ios/App).
-
-Current Capacitor identity:
-
-- App name: `Pucklytics`
-- App id: `com.josephslaughter.pucklytics`
-- Default shell URL: [rinkratsapp-josephslaughter808s-projects.vercel.app](https://rinkratsapp-josephslaughter808s-projects.vercel.app)
-
-Useful commands:
+## iOS development
 
 ```bash
 npm run cap:sync:ios
-npm run cap:copy:ios
 npm run cap:open:ios
 ```
 
-To point the iOS shell at a custom URL during development:
+The native shell is configured, but Apple signing, provisioning, device testing, and App Store distribution remain future work.
 
-```bash
-CAP_SERVER_URL=http://YOUR_LOCAL_IP:3000 npm run cap:sync:ios
-```
+## Development status
 
-Then open the Xcode project:
+The current deployment is a working portfolio prototype. Ongoing development includes deeper live data integration, expanded commissioner workflows, richer media support, production testing, and native release preparation.
 
-```bash
-npm run cap:open:ios
-```
+## Author
 
-## What Is Already Done
-
-- Mobile-first app UI in the Next.js App Router
-- Sticky top switcher and bottom app navigation
-- Capacitor iOS shell committed in the repo
-- App metadata and viewport configuration for a native-style install
-- Production deploys hosted on Vercel for the native shell to load
-
-## What Still Needs Native/App Store Work
-
-- Apple signing, provisioning, and App Store Connect setup
-- Installing a native iPhone build or publishing to TestFlight
-- Android package setup when you want Google Play delivery
-- Native plugins for features like push notifications, camera, and richer uploads
-
-## Working Without Xcode
-
-You can keep using the Safari home-screen version without Xcode.
-
-What can already be done without it:
-
-- build and ship the web app
-- prepare the Capacitor shell
-- update icons, splash assets, metadata, and app config
-- keep deploying production updates through GitHub and Vercel
-
-What still requires Apple tooling or an equivalent cloud build service:
-
-- native iPhone installs
-- code signing
-- `.ipa` generation
-- TestFlight submission
-- App Store release
-
-If Xcode keeps crashing, the practical alternatives are:
-
-1. keep using the home-screen app for now
-2. use another Mac for the signing/upload step
-3. use a cloud iOS build service later
-
-## Tech Stack
-
-- [Next.js](https://nextjs.org/docs)
-- [React](https://react.dev/)
-- [Capacitor](https://capacitorjs.com/docs)
-- [Supabase](https://supabase.com/docs)
+Designed and developed by [Joseph Slaughter](https://github.com/josephslaughter808) as an independent sports technology project.
