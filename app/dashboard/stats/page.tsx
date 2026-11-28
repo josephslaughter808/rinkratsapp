@@ -711,7 +711,7 @@ export default function StatsPage() {
               maxWidth: "100%",
             }}
           >
-            <img
+            <img loading="lazy"
               src={playerProfile.profile_pic_url || "https://via.placeholder.com/120?text=?"}
               alt="Profile"
               style={{
@@ -1005,7 +1005,7 @@ export default function StatsPage() {
           sortDir={teamSortDir}
           onSortFieldChange={setTeamSortField}
           onSortDirChange={setTeamSortDir}
-          routerPush={router.push}
+          routerPush={(href) => router.push(`${href}?season=${encodeURIComponent(season)}`)}
         />
 
         <StatsTable
@@ -1016,7 +1016,7 @@ export default function StatsPage() {
           sortDir={leagueSortDir}
           onSortFieldChange={setLeagueSortField}
           onSortDirChange={setLeagueSortDir}
-          routerPush={router.push}
+          routerPush={(href) => router.push(`${href}?season=${encodeURIComponent(season)}`)}
         />
       </section>
     </main>

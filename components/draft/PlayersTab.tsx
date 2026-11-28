@@ -1,5 +1,7 @@
 "use client";
 
+import DraftImage from "@/components/draft/DraftImage";
+
 import { useState } from "react";
 import { DraftPlayer } from "@/lib/mockLeagueData";
 
@@ -202,11 +204,8 @@ export default function PlayersTab({
 
               <div style={playerRowStyle}>
                 <div style={avatarCellStyle}>
-                  <img
-                    src={
-                      player.profileUrl ||
-                      `https://api.dicebear.com/9.x/adventurer-neutral/svg?seed=${encodeURIComponent(player.name)}`
-                    }
+                  <DraftImage
+                    src={player.profileUrl}
                     alt={player.name}
                     style={avatarStyle}
                   />
@@ -217,11 +216,11 @@ export default function PlayersTab({
                   onClick={() => onSelectPlayer(player)}
                   style={playerCellButtonStyle}
                 >
-                  <div style={playerNameStyle}>{player.name}</div>
-                  <div style={playerSublineStyle}>
+                  <span style={{ ...playerNameStyle, display: "block" }}>{player.name}</span>
+                  <span style={playerSublineStyle}>
                     <span>#{player.number}</span>
                     <PositionBadge position={player.position} />
-                  </div>
+                  </span>
                 </button>
 
                 <div style={statValueCellStyle}>{formatLevel(player.tier)}</div>

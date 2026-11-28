@@ -320,7 +320,7 @@ export default function ChatRoomClient({ roomId }: { roomId: string }) {
         </Link>
         <div style={{ display: "flex", alignItems: "center", gap: "0.8rem" }}>
           {team?.logo_url ? (
-            <img src={team.logo_url} alt={team.name} style={headerLogoStyle} />
+            <img loading="lazy" src={team.logo_url} alt={team.name} style={headerLogoStyle} />
           ) : null}
           <div>
             <div style={{ fontSize: "1.45rem", fontWeight: 700 }}>{roomTitle}</div>
@@ -392,7 +392,7 @@ export default function ChatRoomClient({ roomId }: { roomId: string }) {
                 }}
               >
                 {!isSelf ? (
-                  <img
+                  <img loading="lazy"
                     src={sender?.profile_pic_url || "https://via.placeholder.com/84?text=P"}
                     alt={sender?.name || "Player"}
                     style={bubbleAvatarStyle}

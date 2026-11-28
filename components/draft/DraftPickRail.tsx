@@ -1,5 +1,7 @@
 "use client";
 
+import DraftImage from "@/components/draft/DraftImage";
+
 import { Fragment, useEffect, useRef } from "react";
 
 interface Team {
@@ -63,6 +65,9 @@ export default function DraftPickRail({
   return (
     <div
       ref={containerRef}
+      tabIndex={0}
+      role="region"
+      aria-label="Draft pick rail"
       style={{
         width: "100%",
         overflowX: "auto",
@@ -137,13 +142,8 @@ export default function DraftPickRail({
 
                 {hasPlayer ? (
                   <>
-                    <img
-                      src={
-                        pick.player_profile_url ||
-                        `https://api.dicebear.com/9.x/adventurer-neutral/svg?seed=${encodeURIComponent(
-                          pick.player_name || "Player"
-                        )}`
-                      }
+                    <DraftImage
+                      src={pick.player_profile_url}
                       alt={pick.player_name || "Player"}
                       style={playerPhotoStyle}
                     />
@@ -155,7 +155,7 @@ export default function DraftPickRail({
                   <>
                     <div style={teamLogoStyle(team?.accent)}>
                       {team?.logoUrl ? (
-                        <img
+                        <DraftImage
                           src={team.logoUrl}
                           alt={team.name}
                           style={teamLogoImageStyle}
@@ -192,7 +192,7 @@ function getPositionOutline(position?: string | null) {
 function withAlpha(hex: string, alpha: number) {
   if (!hex.startsWith("#")) return hex;
   const value = hex.slice(1);
-  const bigint = parseInt(value.length === 3 ? value.split("").map((c) => c + c).join("") : value, 16);
+  const bigint = parseInt(value.length === 3 ? value.split("").map((c) => c.repeat(2)).join("") : value, 16);
   const r = (bigint >> 16) & 255;
   const g = (bigint >> 8) & 255;
   const b = bigint & 255;

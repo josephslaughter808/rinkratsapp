@@ -38,7 +38,7 @@ export default function DraftBoard({
 
   return (
     <div style={boardShellStyle}>
-      <div style={boardScrollStyle}>
+      <div style={boardScrollStyle} tabIndex={0} role="region" aria-label="Draft board">
         <div style={boardGridStyle(teams.length + 1)}>
           <div style={cornerCellStyle} />
           {teams.map((team) => (
@@ -465,7 +465,7 @@ function withAlpha(hex: string, alpha: number) {
   if (!hex.startsWith("#")) return hex;
   const value = hex.slice(1);
   const bigint = parseInt(
-    value.length === 3 ? value.split("").map((char) => char + char).join("") : value,
+    value.length === 3 ? value.split("").map((char) => char.repeat(2)).join("") : value,
     16
   );
   const r = (bigint >> 16) & 255;

@@ -40,21 +40,29 @@ export default function LoginPage() {
         </h1>
 
         <form onSubmit={handleLogin} style={{ display: "flex", flexDirection: "column", gap: "1rem", marginTop: "1.5rem" }}>
-          <input
-            type="email"
-            placeholder="Email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-          />
+          <label>
+            <span>Email</span>
+            <input
+              name="email"
+              type="email"
+              placeholder="Email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+          </label>
 
-          <input
-            type="password"
-            placeholder="Password"
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
+          <label>
+            <span>Password</span>
+            <input
+              name="password"
+              type="password"
+              placeholder="Password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+          </label>
 
           <button type="submit" disabled={loading}>
             {loading ? "Logging in..." : "Log In"}
@@ -69,7 +77,7 @@ export default function LoginPage() {
 
         <p className="text-center mt-2 opacity-70">
           Don’t have an account?{" "}
-          <Link href="/auth/signup">Sign up</Link>
+          <Link href="/auth/signup" className="text-link">Sign up</Link>
         </p>
       </div>
     </main>

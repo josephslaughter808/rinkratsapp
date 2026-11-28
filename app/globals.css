@@ -55,6 +55,16 @@ a {
   text-decoration: none;
 }
 
+.text-link {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.site-references {
+  padding: 1rem;
+  text-align: center;
+}
+
 h1,
 h2,
 h3,
@@ -84,7 +94,7 @@ button {
   border: none;
   cursor: pointer;
   font-weight: 600;
-  color: white;
+  color: #07111f;
   background: var(--accent);
 }
 

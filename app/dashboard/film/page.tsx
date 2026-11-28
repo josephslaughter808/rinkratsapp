@@ -1036,7 +1036,7 @@ export default function FilmRoomPage() {
               {playbackState.title}
             </div>
             <div style={iframeWrapStyle}>
-              <iframe
+              <iframe loading="lazy"
                 key={playbackState.embedUrl}
                 src={playbackState.embedUrl}
                 allow="autoplay; encrypted-media; picture-in-picture"

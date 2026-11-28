@@ -1,5 +1,7 @@
 "use client";
 
+import DraftImage from "@/components/draft/DraftImage";
+
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import DraftHeader from "@/components/draft/DraftHeader";
@@ -629,11 +631,8 @@ export default function DraftRoomPage() {
           >
             <div style={{ display: "flex", justifyContent: "space-between", gap: "0.8rem", alignItems: "start" }}>
               <div style={{ display: "flex", gap: "0.8rem", minWidth: 0 }}>
-                <img
-                  src={
-                    selectedScoutPlayer.profileUrl ||
-                    `https://api.dicebear.com/9.x/adventurer-neutral/svg?seed=${encodeURIComponent(selectedScoutPlayer.name)}`
-                  }
+                <DraftImage
+                  src={selectedScoutPlayer.profileUrl}
                   alt={selectedScoutPlayer.name}
                   style={scoutAvatarStyle}
                 />

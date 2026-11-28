@@ -61,6 +61,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
         <div style={{ paddingTop: hideNav ? 0 : "var(--app-topbar-height)" }}>{children}</div>
 
+        <footer className="site-references">
+          <Link className="text-link" href="/references">References</Link>
+        </footer>
+
         {!hideNav && (
           <nav
             style={{

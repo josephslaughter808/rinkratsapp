@@ -107,31 +107,36 @@ export default function PlayerPage() {
       }
 
       // 2. Season totals
-      const { data: season, error: seasonErr } = await supabase
+      const seasonKey = new URLSearchParams(window.location.search).get("season");
+      const seasonQuery = supabase
         .from("season_stats")
-        .select("points, goals, assists, pim")
+        .select("season, points, goals, assists, pim")
         .eq("player_id", id)
-        .single();
+        .order("season", { ascending: false });
+      if (seasonKey) seasonQuery.eq("season", seasonKey);
+      const { data: seasons, error: seasonErr } = await seasonQuery;
 
       if (seasonErr) {
         console.error("SEASON ERROR:", seasonErr);
         setSeasonStats({ points: 0, goals: 0, assists: 0, pim: 0 });
       } else {
-        setSeasonStats(
-          (season as SeasonStats) || {
-            points: 0,
-            goals: 0,
-            assists: 0,
-            pim: 0,
-          }
-        );
+        const latestSeason = seasons?.[0]?.season;
+        setSeasonStats((seasons ?? []).filter((row) => row.season === latestSeason).reduce(
+          (total, row) => ({
+            points: total.points + (row.points ?? 0),
+            goals: total.goals + (row.goals ?? 0),
+            assists: total.assists + (row.assists ?? 0),
+            pim: total.pim + (row.pim ?? 0),
+          }),
+          { points: 0, goals: 0, assists: 0, pim: 0 }
+        ));
       }
 
       // 3. Game-by-game stats + highlight feed
       const [{ data: games, error: gamesErr }, { data: clipRows }] = await Promise.all([
         supabase
         .from("game_stats")
-        .select("id, game_id, goals, assists, pim, points")
+        .select("id, game_id, goals, assists, pim")
         .eq("player_id", id)
         .order("id", { ascending: false }),
         supabase
@@ -145,7 +150,10 @@ export default function PlayerPage() {
         console.error("GAME STATS ERROR:", gamesErr);
         setGameStats([]);
       } else {
-        setGameStats((games as GameStat[]) || []);
+        setGameStats((games ?? []).map((row) => ({
+          ...row,
+          points: (row.goals ?? 0) + (row.assists ?? 0),
+        })));
       }
 
       const nextHighlightClips = (clipRows as HighlightClip[]) || [];
@@ -643,7 +651,7 @@ export default function PlayerPage() {
               {playbackState.title}
             </div>
             <div style={iframeWrapStyle}>
-              <iframe
+              <iframe loading="lazy"
                 key={playbackState.embedUrl}
                 src={playbackState.embedUrl}
                 allow="autoplay; encrypted-media; picture-in-picture"

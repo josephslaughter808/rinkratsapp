@@ -366,7 +366,7 @@ export default function FeedPage() {
           posts.map((post) => (
             <article key={post.id} className="glass-panel" style={{ padding: "1rem" }}>
               <div style={{ display: "grid", gridTemplateColumns: "48px minmax(0,1fr) auto", gap: "0.8rem", alignItems: "start" }}>
-                <img
+                <img loading="lazy"
                   src={post.author?.profile_pic_url || "https://via.placeholder.com/96?text=P"}
                   alt={post.author?.name || "Author"}
                   style={authorAvatarStyle}

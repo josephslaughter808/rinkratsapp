@@ -207,7 +207,7 @@ export default function ChatHome() {
               <div style={{ display: "grid", gridTemplateColumns: "56px minmax(0,1fr) auto", gap: "0.85rem", alignItems: "center" }}>
                 <div style={roomBadgeStyle}>
                   {room.type === "team" && (teamInfo?.logo_url || activeTeam.teamLogo) ? (
-                    <img
+                    <img loading="lazy"
                       src={teamInfo?.logo_url || activeTeam.teamLogo || ""}
                       alt={teamInfo?.name ?? activeTeam.name}
                       style={roomLogoStyle}

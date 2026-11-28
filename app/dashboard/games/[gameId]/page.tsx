@@ -443,7 +443,7 @@ function SummaryTeam({ team, label }: { team?: TeamRow; label: string }) {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: "0.7rem" }}>
       {team?.logo_url ? (
-        <img src={team.logo_url} alt={team.name} style={summaryLogoStyle} />
+        <img loading="lazy" src={team.logo_url} alt={team.name} style={summaryLogoStyle} />
       ) : (
         <div style={summaryLogoFallbackStyle}>{buildShortName(team?.name)}</div>
       )}
@@ -490,7 +490,7 @@ function AttendanceCard({
             <div key={entry.player.id} style={attendanceRowStyle}>
               <div style={{ display: "flex", alignItems: "center", gap: "0.7rem", minWidth: 0 }}>
                 {entry.player.profile_pic_url ? (
-                  <img src={entry.player.profile_pic_url} alt={entry.player.name ?? "Player"} style={attendanceAvatarStyle} />
+                  <img loading="lazy" src={entry.player.profile_pic_url} alt={entry.player.name ?? "Player"} style={attendanceAvatarStyle} />
                 ) : (
                   <div style={attendanceFallbackStyle}>
                     {buildShortName(entry.player.name ?? "Player")}

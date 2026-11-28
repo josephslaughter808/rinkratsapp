@@ -71,13 +71,17 @@ export default function SignupPage() {
         </p>
 
         <form onSubmit={handleSignup} style={{ display: "flex", flexDirection: "column", gap: "1rem", marginTop: "1.5rem" }}>
-          <input
-            type="text"
-            placeholder="Full name"
-            required
-            value={fullName}
-            onChange={(e) => setFullName(e.target.value)}
-          />
+          <label>
+            <span>Full name</span>
+            <input
+              name="name"
+              type="text"
+              placeholder="Full name"
+              required
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+            />
+          </label>
 
           <div
             style={{
@@ -89,6 +93,7 @@ export default function SignupPage() {
             <label style={fieldLabelWrapStyle}>
               <span style={fieldLabelStyle}>Position</span>
               <select
+                name="primaryPosition"
                 value={primaryPosition}
                 onChange={(e) => setPrimaryPosition(e.target.value)}
                 style={selectStyle}
@@ -104,6 +109,7 @@ export default function SignupPage() {
             <label style={fieldLabelWrapStyle}>
               <span style={fieldLabelStyle}>Hand</span>
               <select
+                name="handedness"
                 value={handedness}
                 onChange={(e) => setHandedness(e.target.value)}
                 style={selectStyle}
@@ -116,6 +122,7 @@ export default function SignupPage() {
             <label style={fieldLabelWrapStyle}>
               <span style={fieldLabelStyle}>Level</span>
               <select
+                name="level"
                 value={level}
                 onChange={(e) => setLevel(e.target.value)}
                 style={selectStyle}
@@ -130,21 +137,29 @@ export default function SignupPage() {
             </label>
           </div>
 
-          <input
-            type="email"
-            placeholder="Email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-          />
+          <label>
+            <span>Email</span>
+            <input
+              name="email"
+              type="email"
+              placeholder="Email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+          </label>
 
-          <input
-            type="password"
-            placeholder="Password"
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
+          <label>
+            <span>Password</span>
+            <input
+              name="password"
+              type="password"
+              placeholder="Password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+          </label>
 
           <button type="submit" disabled={loading}>
             {loading ? "Creating account..." : "Sign Up"}
@@ -159,7 +174,7 @@ export default function SignupPage() {
 
         <p className="text-center mt-2 opacity-70">
           Already have an account?{" "}
-          <Link href="/auth/login">Log in</Link>
+          <Link href="/auth/login" className="text-link">Log in</Link>
         </p>
       </div>
     </main>

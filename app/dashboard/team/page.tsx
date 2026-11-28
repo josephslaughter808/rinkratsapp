@@ -2,11 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { supabase } from "../../../lib/supabaseClient";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 export default function TeamPage() {
-  const router = useRouter();
-  const [user, setUser] = useState<any>(null);
   const [player, setPlayer] = useState<any>(null);
   const [team, setTeam] = useState<any>(null);
   const [roster, setRoster] = useState<any[]>([]);
@@ -20,7 +18,6 @@ export default function TeamPage() {
         return;
       }
 
-      setUser(data.session.user);
 
       // Load player profile
       const { data: playerData } = await supabase
@@ -57,7 +54,7 @@ export default function TeamPage() {
     }
 
     load();
-  }, [router]);
+  }, []);
 
   if (loading) {
     return (
@@ -67,42 +64,13 @@ export default function TeamPage() {
     );
   }
 
-  if (!player?.team_id) {
+  if (!player?.team_id || !team) {
     return (
       <main style={{ padding: "2rem", textAlign: "center" }}>
         <h1>You are not on a team</h1>
 
-        <button
-          style={{
-            marginTop: "1rem",
-            width: "100%",
-            padding: "0.75rem",
-            borderRadius: "var(--radius)",
-            background: "var(--accent)",
-            color: "white",
-            fontWeight: 600,
-            border: "none",
-          }}
-          onClick={() => router.push("/dashboard/team/create")}
-        >
-          Create Team
-        </button>
-
-        <button
-          style={{
-            marginTop: "1rem",
-            width: "100%",
-            padding: "0.75rem",
-            borderRadius: "var(--radius)",
-            background: "var(--surface-light)",
-            color: "white",
-            fontWeight: 600,
-            border: "1px solid var(--accent-light)",
-          }}
-          onClick={() => router.push("/dashboard/team/join")}
-        >
-          Join Team
-        </button>
+        <p>Team registration is currently handled by your league.</p>
+        <Link href="/dashboard">Back to the league schedule</Link>
       </main>
     );
   }

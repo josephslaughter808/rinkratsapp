@@ -452,7 +452,7 @@ function TeamSide({
   return (
     <div style={teamSideStyle}>
       {team?.logo_url ? (
-        <img src={team.logo_url} alt={team.name} style={teamLogoStyle} />
+        <img loading="lazy" src={team.logo_url} alt={team.name} style={teamLogoStyle} />
       ) : (
         <div style={teamBadgeStyle}>{buildShortName(team?.name)}</div>
       )}

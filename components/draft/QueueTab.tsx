@@ -1,5 +1,7 @@
 "use client";
 
+import DraftImage from "@/components/draft/DraftImage";
+
 import { DraftPlayer } from "@/lib/mockLeagueData";
 
 export default function QueueTab({
@@ -39,11 +41,8 @@ export default function QueueTab({
           players.map((player) => (
             <div key={player.id} style={playerRowStyle}>
               <div style={avatarCellStyle}>
-                <img
-                  src={
-                    player.profileUrl ||
-                    `https://api.dicebear.com/9.x/adventurer-neutral/svg?seed=${encodeURIComponent(player.name)}`
-                  }
+                <DraftImage
+                  src={player.profileUrl}
                   alt={player.name}
                   style={avatarStyle}
                 />

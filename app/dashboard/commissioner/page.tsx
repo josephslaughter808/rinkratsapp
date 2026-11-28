@@ -373,7 +373,7 @@ export default function CommissionerPage() {
             <article key={team.id} style={teamReviewCardStyle}>
               <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "0.8rem" }}>
                 {team.logoUrl ? (
-                  <img src={team.logoUrl} alt={team.name} style={teamLogoStyle} />
+                  <img loading="lazy" src={team.logoUrl} alt={team.name} style={teamLogoStyle} />
                 ) : (
                   <div style={teamFallbackStyle}>{shortName(team.name)}</div>
                 )}

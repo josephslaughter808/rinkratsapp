@@ -260,7 +260,7 @@ export default function ProfilePage() {
     <main className="page-shell" style={{ paddingTop: "1rem", paddingBottom: "6rem" }}>
       <section className="glass-panel" style={heroCardStyle}>
         <div style={heroTopRowStyle}>
-          <img
+          <img loading="lazy"
             src={player.profile_pic_url || "https://via.placeholder.com/240?text=Rink+Rats"}
             alt="Profile"
             style={avatarStyle}
@@ -348,7 +348,7 @@ export default function ProfilePage() {
               </div>
 
               {selectedTeam?.teamLogo ? (
-                <img
+                <img loading="lazy"
                   src={selectedTeam.teamLogo}
                   alt={selectedTeam.name}
                   style={teamLogoStyle}
@@ -388,7 +388,7 @@ export default function ProfilePage() {
                     </div>
 
                     {membership.logoUrl ? (
-                      <img
+                      <img loading="lazy"
                         src={membership.logoUrl}
                         alt={membership.name}
                         style={teamLogoStyle}
