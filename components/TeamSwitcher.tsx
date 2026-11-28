@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabaseClient";
 import { SelectedTeam, useTeam } from "@/context/TeamContext";
+import { featuredBisonPlayerId } from "@/lib/featuredPlayer";
 
 type PlayerCard = {
   name: string | null;
@@ -54,6 +55,17 @@ export default function TeamSwitcher() {
       const user = sessionData?.session?.user;
 
       if (!user) {
+        const { data: publicTeams } = await supabase
+          .from("teams")
+          .select("id, name, logo_url, league_id")
+          .order("name");
+        setTeams((publicTeams ?? []).map((team) => ({
+          id: team.id,
+          name: team.name,
+          teamLogo: team.logo_url,
+          leagueId: team.league_id,
+          player_id: "",
+        })));
         setLoading(false);
         return;
       }
@@ -118,31 +130,31 @@ export default function TeamSwitcher() {
   }, [selectedTeam, setSelectedTeam]);
 
   const loadPlayerCard = useCallback(async () => {
-    if (!selectedTeam || !userId) {
+    if (!selectedTeam) {
       setPlayer(null);
       return;
     }
 
-    const { data: profileRow } = await supabase
+    const { data: profileRow } = userId && selectedTeam.player_id ? await supabase
       .from("players")
       .select("profile_pic_url")
       .eq("user_id", userId)
       .not("profile_pic_url", "is", null)
       .order("created_at", { ascending: false })
       .limit(1)
-      .maybeSingle();
+      .maybeSingle() : { data: null };
 
     const { data: selectedPlayerRow } = await supabase
       .from("players")
-      .select("name, number, position")
-      .eq("id", selectedTeam.player_id)
+      .select("name, number, position, profile_pic_url")
+      .eq("id", selectedTeam.player_id || featuredBisonPlayerId)
       .maybeSingle();
 
     setPlayer({
       name: selectedPlayerRow?.name ?? null,
       number: selectedPlayerRow?.number ?? null,
       position: selectedPlayerRow?.position ?? null,
-      profile_pic_url: profileRow?.profile_pic_url ?? null,
+      profile_pic_url: profileRow?.profile_pic_url ?? selectedPlayerRow?.profile_pic_url ?? null,
     });
   }, [selectedTeam, userId]);
 
@@ -212,20 +224,6 @@ export default function TeamSwitcher() {
           borderRadius: "6px",
         }}
       >
-        {!loading && selectedTeam && (
-          <label>
-            Team{" "}
-            <select value={selectedTeam.id} onChange={(event) => {
-              const team = teams.find(({ id }) => id === event.target.value);
-              if (team) setSelectedTeam(team);
-            }}>
-              <option value={selectedTeam.id}>{selectedTeam.name}</option>
-              {teams.filter(({ id }) => id !== selectedTeam.id).map(({ id, name }) => (
-                <option key={id} value={id}>{name}</option>
-              ))}
-            </select>
-          </label>
-        )}
       </div>
     );
   }

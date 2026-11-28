@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "../../../lib/supabaseClient";
 import { useRouter } from "next/navigation";
 import { useTeam } from "@/context/TeamContext";
+import { featuredBisonPlayerId } from "@/lib/featuredPlayer";
 
 function positionColor(pos: string) {
   if (pos === "C") return "#FFD700";
@@ -316,8 +317,6 @@ function applyEvents(baseRows: StatRow[], events: LoggedEvent[]) {
 }
 
 export default function StatsPage() {
-  const [guestRows, setGuestRows] = useState<(SeasonStatsRow & { season: string; team_id: string })[] | null>(null);
-  const [guestError, setGuestError] = useState(false);
   const router = useRouter();
   const { selectedTeam } = useTeam();
   const statsTablesRef = useRef<HTMLElement | null>(null);
@@ -367,20 +366,8 @@ export default function StatsPage() {
       const { data: sessionData } = await supabase.auth.getSession();
       const session = sessionData?.session;
 
-      if (!session || !selectedTeam?.player_id) {
-        const { data, error } = await supabase
-          .from("season_stats")
-          .select("player_id, team_id, season, points, goals, assists, pim, players(name)")
-          .order("points", { ascending: false });
+      setUserEmail(session?.user.email ?? null);
 
-        setGuestRows((data ?? []) as (SeasonStatsRow & { season: string; team_id: string })[]);
-        setGuestError(Boolean(error));
-        setLoading(false);
-        return;
-      }
-
-      setGuestRows(null);
-      setUserEmail(session.user.email ?? null);
 
       if (!selectedTeam) {
         setLoading(false);
@@ -389,18 +376,18 @@ export default function StatsPage() {
 
       setLoading(true);
 
-      const playerId = selectedTeam.player_id;
+      const playerId = selectedTeam.player_id || featuredBisonPlayerId;
       const teamId = selectedTeam.id;
       const leagueId = selectedTeam.leagueId;
 
-      const { data: sharedProfileRow } = await supabase
+      const { data: sharedProfileRow } = session && selectedTeam.player_id ? await supabase
         .from("players")
         .select("profile_pic_url")
         .eq("user_id", session.user.id)
         .not("profile_pic_url", "is", null)
         .order("created_at", { ascending: false })
         .limit(1)
-        .maybeSingle();
+        .maybeSingle() : { data: null };
 
       const { data: leagueRow } = leagueId
         ? await supabase
@@ -453,7 +440,7 @@ export default function StatsPage() {
         .eq("season", nextSeason)
         .in("team_id", leagueTeamIds.length > 0 ? leagueTeamIds : [teamId]);
 
-      const fallback = fallbackStatsByTeam[selectedTeam.name];
+      const fallback = selectedTeam.player_id ? fallbackStatsByTeam[selectedTeam.name] : undefined;
       const mappedTeamStats = mapSeasonStatsRows(teamPlayers as SeasonStatsRow[]);
       const mappedLeagueStats = mapSeasonStatsRows(leaguePlayers as SeasonStatsRow[]);
 
@@ -468,18 +455,18 @@ export default function StatsPage() {
         userEmail?.split("@")[0] ??
         "Player";
 
-      const nextTeamStats = upsertCurrentPlayerRow(
+      const nextTeamStats = selectedTeam.player_id ? upsertCurrentPlayerRow(
         baseTeamStats,
         playerId,
         currentPlayerName,
         personal
-      );
-      const nextLeagueStats = upsertCurrentPlayerRow(
+      ) : baseTeamStats;
+      const nextLeagueStats = selectedTeam.player_id ? upsertCurrentPlayerRow(
         baseLeagueStats,
         playerId,
         currentPlayerName,
         personal
-      );
+      ) : baseLeagueStats;
 
       const personalRow =
         nextTeamStats.find((row) => row.player_id === playerId) ||
@@ -571,59 +558,6 @@ export default function StatsPage() {
     };
   }, []);
 
-  if (guestRows !== null) {
-    const seasons = [...new Set(guestRows.map((row) => row.season))];
-    const teamPlayers = mapSeasonStatsRows(guestRows.filter((row) => row.team_id === selectedTeam?.id));
-
-    return (
-      <main className="page-shell" style={{ maxWidth: "1100px", paddingTop: "1.5rem" }}>
-        <h1>Player Stats</h1>
-        {guestError && <p>Player stats could not be loaded.</p>}
-        {!guestError && seasons.length === 0 && <p>No player stats are available for this visit.</p>}
-        {selectedTeam && teamPlayers.length > 0 && (
-          <StatsTable
-            title={`${selectedTeam.name} Team Stats`}
-            rows={sortData(teamPlayers, teamSortField, teamSortDir)}
-            playerId=""
-            sortField={teamSortField}
-            sortDir={teamSortDir}
-            onSortFieldChange={setTeamSortField}
-            onSortDirChange={setTeamSortDir}
-            routerPush={router.push}
-          />
-        )}
-        {seasons.map((seasonKey) => {
-          const players = mapSeasonStatsRows(guestRows.filter((row) => row.season === seasonKey));
-          const [leader] = players;
-          const leagueTitle = seasonKey.endsWith("_peaks")
-            ? "Peaks Rookie"
-            : seasonKey.endsWith("_rinkrats") ? "Rink Rats" : "League";
-
-          return (
-            <div key={seasonKey} style={{ display: "grid", gap: "1rem", margin: "1.25rem 0" }}>
-              <section className="glass-panel" style={{ padding: "1rem", textAlign: "center" }}>
-                <p style={{ color: "var(--accent-light)" }}>
-                  {leagueTitle} · {formatSeasonLabel(seasonKey)} points leader
-                </p>
-                <h2>{leader.name}</h2>
-                <StatCards stats={leader} />
-              </section>
-              <StatsTable
-                title={`${leagueTitle} · ${formatSeasonLabel(seasonKey)}`}
-                rows={sortData(players, leagueSortField, leagueSortDir)}
-                playerId=""
-                sortField={leagueSortField}
-                sortDir={leagueSortDir}
-                onSortFieldChange={setLeagueSortField}
-                onSortDirChange={setLeagueSortDir}
-                routerPush={router.push}
-              />
-            </div>
-          );
-        })}
-      </main>
-    );
-  }
 
   if (!selectedTeam) {
     return (
@@ -641,7 +575,7 @@ export default function StatsPage() {
     );
   }
 
-  const playerId = selectedTeam.player_id;
+  const playerId = selectedTeam.player_id || featuredBisonPlayerId;
   const currentPlayerStats =
     displayedTeamStats.find((row) => row.player_id === playerId) || personalStats;
 
@@ -1089,18 +1023,6 @@ export default function StatsPage() {
   );
 }
 
-function StatCards({ stats }: { stats: StatRow }) {
-  return (
-    <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: "0.5rem", marginTop: "1rem" }}>
-      {statColumns.filter(({ key }) => key !== "plusMinus").map(({ key, label }) => (
-        <div key={key} style={statCardStyle}>
-          <div style={statLabelStyle}>{label}</div>
-          <strong>{stats[key]}</strong>
-        </div>
-      ))}
-    </div>
-  );
-}
 
 function StatsTable({
   title,
