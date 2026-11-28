@@ -156,7 +156,7 @@ export default function DraftRoomPage() {
     draftStatePicks.find((pick) => pick.teamId === yourTeamId && !pick.playerId)?.overall ??
     currentPickOverall;
   const onClockTeam = getCurrentTeamName(currentPick?.teamId, teamsState) || "Draft Complete";
-  const canDraftForCurrentPick = currentPick?.teamId === yourTeamId;
+  const canDraftForCurrentPick = Boolean(selectedTeam?.player_id) && currentPick?.teamId === yourTeamId;
 
   const queuePlayers = queuedPlayerIds
     .map((playerId) => draftPlayersState.find((player) => player.id === playerId))
@@ -444,7 +444,7 @@ export default function DraftRoomPage() {
 
   const handleDraftPlayer = useCallback(
     async (playerId: string) => {
-      if (!currentPick || draftedPlayerIds.includes(playerId)) return;
+      if (!selectedTeam?.player_id || !currentPick || draftedPlayerIds.includes(playerId)) return;
 
       if (draftMode === "live") {
         const player = draftPlayersState.find((entry) => entry.id === playerId);

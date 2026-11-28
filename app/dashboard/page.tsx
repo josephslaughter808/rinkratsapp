@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "../../lib/supabaseClient";
-import { useTeam, type SelectedTeam } from "@/context/TeamContext";
+import { useTeam } from "@/context/TeamContext";
 
 type GameRow = {
   id: string;
@@ -38,56 +38,15 @@ type WeekBucket = {
 
 export default function DashboardPage() {
   const router = useRouter();
-  const { selectedTeam: memberTeam } = useTeam();
-  const [guest, setGuest] = useState(false);
-  const [guestTeam, setGuestTeam] = useState<SelectedTeam | null>(null);
-  const selectedTeam = guest ? guestTeam : memberTeam;
+  const { selectedTeam } = useTeam();
   const selectedTeamId = selectedTeam?.id ?? null;
   const leagueId = selectedTeam?.leagueId ?? null;
-  const [loading, setLoading] = useState(true);
   const [weekOverride, setWeekOverride] = useState<number | null>(null);
   const [linesOpen, setLinesOpen] = useState(false);
   const [games, setGames] = useState<GameRow[]>([]);
   const [teamsById, setTeamsById] = useState<Record<string, TeamRow>>({});
   const [league, setLeague] = useState<LeagueRow | null>(null);
   const [playerPosition, setPlayerPosition] = useState<string | null>(null);
-
-  useEffect(() => {
-    let active = true;
-
-    async function loadUser() {
-      try {
-        const { data } = await supabase.auth.getSession();
-        if (!active || data.session) return;
-
-        setGuest(true);
-        const { data: team } = await supabase
-          .from("teams")
-          .select("id, name, logo_url, league_id")
-          .not("league_id", "is", null)
-          .order("name")
-          .limit(1)
-          .maybeSingle();
-
-        if (active && team) {
-          setGuestTeam({
-            id: team.id,
-            name: team.name,
-            teamLogo: team.logo_url,
-            leagueId: team.league_id,
-            player_id: "",
-          });
-        }
-      } catch {
-        if (active) setGuest(true);
-      } finally {
-        if (active) setLoading(false);
-      }
-    }
-
-    loadUser();
-    return () => { active = false; };
-  }, []);
 
   useEffect(() => {
     if (!leagueId) {
@@ -213,19 +172,11 @@ export default function DashboardPage() {
     return anyTeamWeekIndex >= 0 ? anyTeamWeekIndex : 0;
   }, [selectedTeamId, weekBuckets]);
 
-  if (loading) {
-    return (
-      <main className="center-screen">
-        <p>Loading...</p>
-      </main>
-    );
-  }
-
   if (!selectedTeam) {
     return (
       <main className="page-shell" style={{ maxWidth: "760px", paddingTop: "1rem" }}>
         <section className="glass-panel" style={emptyCardStyle}>
-          {guest ? "No league schedule is available to guests." : "Select a team to load your schedule."}
+          No league schedule is available yet.
         </section>
       </main>
     );

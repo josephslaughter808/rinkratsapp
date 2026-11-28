@@ -40,7 +40,7 @@ export default function ChatHome() {
   const [latestByRoom, setLatestByRoom] = useState<Record<string, MessageRow | null>>({});
 
   useEffect(() => {
-    if (!activeTeam) {
+    if (!activeTeam?.player_id) {
       return;
     }
     const teamMember = activeTeam;
@@ -157,6 +157,17 @@ export default function ChatHome() {
       <main className="page-shell">
         <section className="glass-panel" style={{ padding: "1.2rem" }}>
           Select a team to open chat.
+        </section>
+      </main>
+    );
+  }
+
+  if (!activeTeam.player_id) {
+    return (
+      <main className="page-shell">
+        <section className="glass-panel" style={{ padding: "1.2rem" }}>
+          <h1>{activeTeam.name} Chat</h1>
+          <p>Team chat is available to members.</p>
         </section>
       </main>
     );

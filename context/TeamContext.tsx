@@ -1,6 +1,7 @@
 "use client";
 
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
+import { supabase } from "@/lib/supabaseClient";
 
 export type SelectedTeam = {
   id: string;
@@ -20,9 +21,33 @@ const TeamContext = createContext<TeamContextType | undefined>(undefined);
 
 export function TeamProvider({ children }: { children: React.ReactNode }) {
   const [selectedTeam, setSelectedTeam] = useState<SelectedTeam | null>(null);
+  const [defaultTeam, setDefaultTeam] = useState<SelectedTeam | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    void (async () => {
+      const { data: team } = await supabase
+        .from("teams")
+        .select("id, name, logo_url, league_id")
+        .ilike("name", "Bison")
+        .maybeSingle();
+
+      if (active && team) {
+        setDefaultTeam({
+          id: team.id,
+          name: team.name,
+          teamLogo: team.logo_url,
+          leagueId: team.league_id,
+          player_id: "",
+        });
+      }
+    })();
+
+    return () => { active = false; };
+  }, []);
 
   return (
-    <TeamContext.Provider value={{ selectedTeam, setSelectedTeam }}>
+    <TeamContext.Provider value={{ selectedTeam: selectedTeam ?? defaultTeam, setSelectedTeam }}>
       {children}
     </TeamContext.Provider>
   );

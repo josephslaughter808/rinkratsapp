@@ -107,8 +107,9 @@ export default function TeamSwitcher() {
 
       setTeams(mappedTeams);
 
-      if (!selectedTeam && mappedTeams.length > 0) {
-        setSelectedTeam(mappedTeams[0]);
+      const bisonMembership = mappedTeams.find((team) => team.name.toLowerCase() === "bison");
+      if (bisonMembership && !selectedTeam?.player_id) {
+        setSelectedTeam(bisonMembership);
       }
       setLoading(false);
     }
@@ -210,7 +211,22 @@ export default function TeamSwitcher() {
           background: "#0A1A2F",
           borderRadius: "6px",
         }}
-      />
+      >
+        {!loading && selectedTeam && (
+          <label>
+            Team{" "}
+            <select value={selectedTeam.id} onChange={(event) => {
+              const team = teams.find(({ id }) => id === event.target.value);
+              if (team) setSelectedTeam(team);
+            }}>
+              <option value={selectedTeam.id}>{selectedTeam.name}</option>
+              {teams.filter(({ id }) => id !== selectedTeam.id).map(({ id, name }) => (
+                <option key={id} value={id}>{name}</option>
+              ))}
+            </select>
+          </label>
+        )}
+      </div>
     );
   }
 

@@ -316,7 +316,7 @@ function applyEvents(baseRows: StatRow[], events: LoggedEvent[]) {
 }
 
 export default function StatsPage() {
-  const [guestRows, setGuestRows] = useState<(SeasonStatsRow & { season: string })[] | null>(null);
+  const [guestRows, setGuestRows] = useState<(SeasonStatsRow & { season: string; team_id: string })[] | null>(null);
   const [guestError, setGuestError] = useState(false);
   const router = useRouter();
   const { selectedTeam } = useTeam();
@@ -367,18 +367,19 @@ export default function StatsPage() {
       const { data: sessionData } = await supabase.auth.getSession();
       const session = sessionData?.session;
 
-      if (!session) {
+      if (!session || !selectedTeam?.player_id) {
         const { data, error } = await supabase
           .from("season_stats")
-          .select("player_id, season, points, goals, assists, pim, players(name)")
+          .select("player_id, team_id, season, points, goals, assists, pim, players(name)")
           .order("points", { ascending: false });
 
-        setGuestRows((data ?? []) as (SeasonStatsRow & { season: string })[]);
+        setGuestRows((data ?? []) as (SeasonStatsRow & { season: string; team_id: string })[]);
         setGuestError(Boolean(error));
         setLoading(false);
         return;
       }
 
+      setGuestRows(null);
       setUserEmail(session.user.email ?? null);
 
       if (!selectedTeam) {
@@ -572,12 +573,25 @@ export default function StatsPage() {
 
   if (guestRows !== null) {
     const seasons = [...new Set(guestRows.map((row) => row.season))];
+    const teamPlayers = mapSeasonStatsRows(guestRows.filter((row) => row.team_id === selectedTeam?.id));
 
     return (
       <main className="page-shell" style={{ maxWidth: "1100px", paddingTop: "1.5rem" }}>
         <h1>Player Stats</h1>
         {guestError && <p>Player stats could not be loaded.</p>}
         {!guestError && seasons.length === 0 && <p>No player stats are available for this visit.</p>}
+        {selectedTeam && teamPlayers.length > 0 && (
+          <StatsTable
+            title={`${selectedTeam.name} Team Stats`}
+            rows={sortData(teamPlayers, teamSortField, teamSortDir)}
+            playerId=""
+            sortField={teamSortField}
+            sortDir={teamSortDir}
+            onSortFieldChange={setTeamSortField}
+            onSortDirChange={setTeamSortDir}
+            routerPush={router.push}
+          />
+        )}
         {seasons.map((seasonKey) => {
           const players = mapSeasonStatsRows(guestRows.filter((row) => row.season === seasonKey));
           const [leader] = players;
