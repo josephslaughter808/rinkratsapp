@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore the Pucklytics adult hockey schedule and player stats using fictional league data.">
+  <title>Pucklytics | League Demo</title>
+  <link rel="stylesheet" href="demo.css">
+  <script src="demo.js" defer></script>
+</head>
+<body>
+  <header class="wrap">
+    <nav aria-label="Demo navigation">
+      <a href="#schedule">Schedule</a>
+      <a href="#stats">Player stats</a>
+      <a href="/auth/login">Member login</a>
+    </nav>
+    <h1>Pucklytics</h1>
+    <p>Explore an adult hockey league using fictional teams, games, and players.</p>
+  </header>
+  <main class="wrap">
+    <section id="schedule" aria-labelledby="schedule-title">
+      <h2 id="schedule-title">Game schedule</h2>
+      <label for="team">Filter schedule and stats by team</label>
+      <select id="team">
+        <option value="">All teams</option>
+        <option>Glacier Owls</option>
+        <option>Iron Pines</option>
+        <option>Harbor Foxes</option>
+      </select>
+      <ul id="games"></ul>
+    </section>
+    <section id="stats" aria-labelledby="stats-title">
+      <h2 id="stats-title">Player stats</h2>
+      <table>
+        <caption>Demo season leaders, sorted by points</caption>
+        <thead><tr><th scope="col">Player</th><th scope="col">Goals</th><th scope="col">Assists</th><th scope="col">Points</th></tr></thead>
+        <tbody id="players"></tbody>
+      </table>
+    </section>
+    <p id="results-status" class="sr-only" role="status"></p>
+    <noscript><p>Enable JavaScript to view the demo schedule and player stats.</p></noscript>
+  </main>
+</body>
+</html>

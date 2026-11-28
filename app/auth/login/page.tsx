@@ -71,6 +71,9 @@ export default function LoginPage() {
           Don’t have an account?{" "}
           <Link href="/auth/signup">Sign up</Link>
         </p>
+        <p className="text-center mt-2">
+          <Link href="/demo.html" prefetch={false}>View Demo</Link>
+        </p>
       </div>
     </main>
   );
