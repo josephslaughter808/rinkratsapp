@@ -36,9 +36,44 @@ type WeekBucket = {
   games: GameRow[];
 };
 
+const guestTeam = {
+  id: "sample-owls",
+  name: "Glacier Owls",
+  teamLogo: null,
+  leagueId: null,
+  player_id: "",
+};
+
+const guestTeams: Record<string, TeamRow> = {
+  "sample-owls": { id: "sample-owls", name: "Glacier Owls", logo_url: null },
+  "sample-pines": { id: "sample-pines", name: "Iron Pines", logo_url: null },
+};
+
+function getGuestGames(): GameRow[] {
+  return [0, 7].map((days) => {
+    const date = new Date();
+    date.setDate(date.getDate() + days);
+    date.setHours(19, 30, 0, 0);
+
+    return {
+      id: `sample-${days}`,
+      league_id: null,
+      season: String(date.getFullYear()),
+      date: date.toISOString(),
+      home_team_id: days === 0 ? "sample-owls" : "sample-pines",
+      away_team_id: days === 0 ? "sample-pines" : "sample-owls",
+      home_score: null,
+      away_score: null,
+      is_playoff: false,
+    };
+  });
+}
+
 export default function DashboardPage() {
   const router = useRouter();
-  const { selectedTeam } = useTeam();
+  const { selectedTeam: memberTeam } = useTeam();
+  const [guest, setGuest] = useState(false);
+  const selectedTeam = guest ? guestTeam : memberTeam;
   const selectedTeamId = selectedTeam?.id ?? null;
   const leagueId = selectedTeam?.leagueId ?? null;
   const [loading, setLoading] = useState(true);
@@ -50,19 +85,30 @@ export default function DashboardPage() {
   const [playerPosition, setPlayerPosition] = useState<string | null>(null);
 
   useEffect(() => {
+    let active = true;
+
     async function loadUser() {
-      const { data } = await supabase.auth.getSession();
-
-      if (!data.session) {
-        router.push("/auth/login");
-        return;
+      try {
+        const { data } = await supabase.auth.getSession();
+        if (active && !data.session) {
+          setGuest(true);
+          setGames(getGuestGames());
+          setTeamsById(guestTeams);
+        }
+      } catch {
+        if (active) {
+          setGuest(true);
+          setGames(getGuestGames());
+          setTeamsById(guestTeams);
+        }
+      } finally {
+        if (active) setLoading(false);
       }
-
-      setLoading(false);
     }
 
     loadUser();
-  }, [router]);
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     if (!leagueId) {
@@ -250,7 +296,7 @@ export default function DashboardPage() {
               marginBottom: "0.2rem",
             }}
           >
-            {league?.name ?? "League"}
+            {guest ? "Pucklytics · Sample League" : league?.name ?? "League"}
           </div>
           <h1 style={{ fontSize: "1.9rem" }}>
             {activeWeek?.label ?? "Schedule"}
@@ -271,7 +317,7 @@ export default function DashboardPage() {
         <section
           className="glass-panel"
           style={mainGameCardStyle}
-          onClick={() => router.push(`/dashboard/games/${yourGame.id}`)}
+          onClick={guest ? undefined : () => router.push(`/dashboard/games/${yourGame.id}`)}
         >
           <div style={matchupCardStyle}>
             <TeamSide
@@ -291,7 +337,7 @@ export default function DashboardPage() {
                   fontSize: "0.82rem",
                 }}
               >
-                {isFinalGame(yourGame)
+                {guest ? "Sample matchup" : isFinalGame(yourGame)
                   ? "Tap the card for details"
                   : "Tap to open game details"}
               </div>
