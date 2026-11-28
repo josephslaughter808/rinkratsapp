@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "../../lib/supabaseClient";
-import { useTeam } from "@/context/TeamContext";
+import { useTeam, type SelectedTeam } from "@/context/TeamContext";
 
 type GameRow = {
   id: string;
@@ -36,43 +36,11 @@ type WeekBucket = {
   games: GameRow[];
 };
 
-const guestTeam = {
-  id: "sample-owls",
-  name: "Glacier Owls",
-  teamLogo: null,
-  leagueId: null,
-  player_id: "",
-};
-
-const guestTeams: Record<string, TeamRow> = {
-  "sample-owls": { id: "sample-owls", name: "Glacier Owls", logo_url: null },
-  "sample-pines": { id: "sample-pines", name: "Iron Pines", logo_url: null },
-};
-
-function getGuestGames(): GameRow[] {
-  return [0, 7].map((days) => {
-    const date = new Date();
-    date.setDate(date.getDate() + days);
-    date.setHours(19, 30, 0, 0);
-
-    return {
-      id: `sample-${days}`,
-      league_id: null,
-      season: String(date.getFullYear()),
-      date: date.toISOString(),
-      home_team_id: days === 0 ? "sample-owls" : "sample-pines",
-      away_team_id: days === 0 ? "sample-pines" : "sample-owls",
-      home_score: null,
-      away_score: null,
-      is_playoff: false,
-    };
-  });
-}
-
 export default function DashboardPage() {
   const router = useRouter();
   const { selectedTeam: memberTeam } = useTeam();
   const [guest, setGuest] = useState(false);
+  const [guestTeam, setGuestTeam] = useState<SelectedTeam | null>(null);
   const selectedTeam = guest ? guestTeam : memberTeam;
   const selectedTeamId = selectedTeam?.id ?? null;
   const leagueId = selectedTeam?.leagueId ?? null;
@@ -90,17 +58,28 @@ export default function DashboardPage() {
     async function loadUser() {
       try {
         const { data } = await supabase.auth.getSession();
-        if (active && !data.session) {
-          setGuest(true);
-          setGames(getGuestGames());
-          setTeamsById(guestTeams);
+        if (!active || data.session) return;
+
+        setGuest(true);
+        const { data: team } = await supabase
+          .from("teams")
+          .select("id, name, logo_url, league_id")
+          .not("league_id", "is", null)
+          .order("name")
+          .limit(1)
+          .maybeSingle();
+
+        if (active && team) {
+          setGuestTeam({
+            id: team.id,
+            name: team.name,
+            teamLogo: team.logo_url,
+            leagueId: team.league_id,
+            player_id: "",
+          });
         }
       } catch {
-        if (active) {
-          setGuest(true);
-          setGames(getGuestGames());
-          setTeamsById(guestTeams);
-        }
+        if (active) setGuest(true);
       } finally {
         if (active) setLoading(false);
       }
@@ -246,7 +225,7 @@ export default function DashboardPage() {
     return (
       <main className="page-shell" style={{ maxWidth: "760px", paddingTop: "1rem" }}>
         <section className="glass-panel" style={emptyCardStyle}>
-          Select a team to load your schedule.
+          {guest ? "No league schedule is available to guests." : "Select a team to load your schedule."}
         </section>
       </main>
     );
@@ -296,7 +275,7 @@ export default function DashboardPage() {
               marginBottom: "0.2rem",
             }}
           >
-            {guest ? "Pucklytics · Sample League" : league?.name ?? "League"}
+            {league?.name ?? "League"}
           </div>
           <h1 style={{ fontSize: "1.9rem" }}>
             {activeWeek?.label ?? "Schedule"}
@@ -317,7 +296,7 @@ export default function DashboardPage() {
         <section
           className="glass-panel"
           style={mainGameCardStyle}
-          onClick={guest ? undefined : () => router.push(`/dashboard/games/${yourGame.id}`)}
+          onClick={() => router.push(`/dashboard/games/${yourGame.id}`)}
         >
           <div style={matchupCardStyle}>
             <TeamSide
@@ -337,7 +316,7 @@ export default function DashboardPage() {
                   fontSize: "0.82rem",
                 }}
               >
-                {guest ? "Sample matchup" : isFinalGame(yourGame)
+                {isFinalGame(yourGame)
                   ? "Tap the card for details"
                   : "Tap to open game details"}
               </div>
