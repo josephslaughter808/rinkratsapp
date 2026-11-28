@@ -571,42 +571,42 @@ export default function StatsPage() {
   }, []);
 
   if (guestRows !== null) {
+    const seasons = [...new Set(guestRows.map((row) => row.season))];
+
     return (
-      <main className="page-shell" style={{ paddingTop: "1rem" }}>
-        <section className="glass-panel" style={{ padding: "1rem" }}>
-          <h1>Player Stats</h1>
-          {guestError ? (
-            <p>Player stats could not be loaded.</p>
-          ) : guestRows.length === 0 ? (
-            <p>No player stats are available for this visit.</p>
-          ) : (
-            <div style={{ overflowX: "auto" }}>
-              <table style={{ width: "100%", textAlign: "left" }}>
-                <caption>Recorded season totals</caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Player</th>
-                    <th scope="col">Season</th>
-                    <th scope="col">Goals</th>
-                    <th scope="col">Assists</th>
-                    <th scope="col">Points</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {mapSeasonStatsRows(guestRows).map((row, index) => (
-                    <tr key={`${row.player_id}-${guestRows[index].season}-${index}`}>
-                      <th scope="row">{row.name}</th>
-                      <td>{guestRows[index].season}</td>
-                      <td>{row.goals}</td>
-                      <td>{row.assists}</td>
-                      <td>{row.points}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+      <main className="page-shell" style={{ maxWidth: "1100px", paddingTop: "1.5rem" }}>
+        <h1>Player Stats</h1>
+        {guestError && <p>Player stats could not be loaded.</p>}
+        {!guestError && seasons.length === 0 && <p>No player stats are available for this visit.</p>}
+        {seasons.map((seasonKey) => {
+          const players = mapSeasonStatsRows(guestRows.filter((row) => row.season === seasonKey));
+          const [leader] = players;
+          const leagueTitle = seasonKey.endsWith("_peaks")
+            ? "Peaks Rookie"
+            : seasonKey.endsWith("_rinkrats") ? "Rink Rats" : "League";
+
+          return (
+            <div key={seasonKey} style={{ display: "grid", gap: "1rem", margin: "1.25rem 0" }}>
+              <section className="glass-panel" style={{ padding: "1rem", textAlign: "center" }}>
+                <p style={{ color: "var(--accent-light)" }}>
+                  {leagueTitle} · {formatSeasonLabel(seasonKey)} points leader
+                </p>
+                <h2>{leader.name}</h2>
+                <StatCards stats={leader} />
+              </section>
+              <StatsTable
+                title={`${leagueTitle} · ${formatSeasonLabel(seasonKey)}`}
+                rows={sortData(players, leagueSortField, leagueSortDir)}
+                playerId=""
+                sortField={leagueSortField}
+                sortDir={leagueSortDir}
+                onSortFieldChange={setLeagueSortField}
+                onSortDirChange={setLeagueSortDir}
+                routerPush={router.push}
+              />
             </div>
-          )}
-        </section>
+          );
+        })}
       </main>
     );
   }
@@ -1072,6 +1072,19 @@ export default function StatsPage() {
         />
       </section>
     </main>
+  );
+}
+
+function StatCards({ stats }: { stats: StatRow }) {
+  return (
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: "0.5rem", marginTop: "1rem" }}>
+      {statColumns.filter(({ key }) => key !== "plusMinus").map(({ key, label }) => (
+        <div key={key} style={statCardStyle}>
+          <div style={statLabelStyle}>{label}</div>
+          <strong>{stats[key]}</strong>
+        </div>
+      ))}
+    </div>
   );
 }
 
