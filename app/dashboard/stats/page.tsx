@@ -366,7 +366,7 @@ export default function StatsPage() {
       const session = sessionData?.session;
 
       if (!session) {
-        router.push("/auth/login");
+        setLoading(false);
         return;
       }
 
@@ -564,7 +564,7 @@ export default function StatsPage() {
   if (!selectedTeam) {
     return (
       <main className="center-screen">
-        <p>Loading team...</p>
+        <p>{loading ? "Loading team..." : "No team stats are available for this visit."}</p>
       </main>
     );
   }

@@ -55,7 +55,7 @@ export default function ProfilePage() {
       const session = sessionData?.session;
 
       if (!session) {
-        router.push("/auth/login");
+        setLoading(false);
         return;
       }
 

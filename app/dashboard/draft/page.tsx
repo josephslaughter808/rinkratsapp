@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import DraftHeader from "@/components/draft/DraftHeader";
 import PlayersTab from "@/components/draft/PlayersTab";
 import QueueTab from "@/components/draft/QueueTab";
@@ -515,7 +516,9 @@ export default function DraftRoomPage() {
     return (
       <main className="page-shell">
         <section className="glass-panel" style={{ padding: "1.2rem" }}>
-          Select a team to open the draft room.
+          <h1>Draft Room</h1>
+          <p>Select a team to open the draft room.</p>
+          <Link href="/dashboard">Back to dashboard</Link>
         </section>
       </main>
     );

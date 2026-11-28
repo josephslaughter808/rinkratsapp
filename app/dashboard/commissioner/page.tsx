@@ -63,7 +63,7 @@ export default function CommissionerPage() {
       const session = sessionData?.session;
 
       if (!session) {
-        router.push("/auth/login");
+        setLoading(false);
         return;
       }
 

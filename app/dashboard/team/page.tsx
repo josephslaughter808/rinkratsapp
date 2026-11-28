@@ -16,7 +16,7 @@ export default function TeamPage() {
     async function load() {
       const { data } = await supabase.auth.getSession();
       if (!data.session) {
-        router.push("/auth/login");
+        setLoading(false);
         return;
       }
 
@@ -31,7 +31,7 @@ export default function TeamPage() {
 
       setPlayer(playerData);
 
-      if (!playerData.team_id) {
+      if (!playerData?.team_id) {
         setLoading(false);
         return;
       }
