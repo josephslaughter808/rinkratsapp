@@ -17,7 +17,6 @@ type Player = {
   name: string;
   number: number;
   position: string;
-  team_id: string | null;
 };
 
 type SeasonStats = {
@@ -70,8 +69,7 @@ type TeamInfo = {
 };
 
 export default function PlayerPage() {
-  const params = useParams();
-  const id = params?.id as string | undefined;
+  const { Id: id } = useParams<{ Id: string }>();
 
   const [loading, setLoading] = useState(true);
   const [player, setPlayer] = useState<Player | null>(null);
@@ -90,7 +88,6 @@ export default function PlayerPage() {
 
   useEffect(() => {
     if (!id) {
-      console.error("No player id in route params");
       return;
     }
 
@@ -98,7 +95,7 @@ export default function PlayerPage() {
       // 1. Player info
       const { data: p, error: pErr } = await supabase
         .from("players")
-        .select("id, name, number, position, team_id")
+        .select("id, name, number, position")
         .eq("id", id)
         .single();
 
@@ -202,10 +199,15 @@ export default function PlayerPage() {
         }
       }
 
-      setLoading(false);
     }
 
-    load();
+    setLoading(true);
+    void load()
+      .catch((error) => {
+        console.error("Could not load player details:", error);
+        setPlayer(null);
+      })
+      .finally(() => setLoading(false));
   }, [id]);
 
   const recentHighlights = useMemo(
@@ -311,7 +313,7 @@ export default function PlayerPage() {
     return () => window.clearTimeout(timeout);
   }, [filmsByGame, gamesById, playbackState, teamsById]);
 
-  if (loading) {
+  if (id && loading) {
     return (
       <main className="center-screen">
         <p>Loading...</p>
