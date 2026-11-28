@@ -316,6 +316,8 @@ function applyEvents(baseRows: StatRow[], events: LoggedEvent[]) {
 }
 
 export default function StatsPage() {
+  const [guestRows, setGuestRows] = useState<(SeasonStatsRow & { season: string })[] | null>(null);
+  const [guestError, setGuestError] = useState(false);
   const router = useRouter();
   const { selectedTeam } = useTeam();
   const statsTablesRef = useRef<HTMLElement | null>(null);
@@ -366,6 +368,13 @@ export default function StatsPage() {
       const session = sessionData?.session;
 
       if (!session) {
+        const { data, error } = await supabase
+          .from("season_stats")
+          .select("player_id, season, points, goals, assists, pim, players(name)")
+          .order("points", { ascending: false });
+
+        setGuestRows((data ?? []) as (SeasonStatsRow & { season: string })[]);
+        setGuestError(Boolean(error));
         setLoading(false);
         return;
       }
@@ -560,6 +569,47 @@ export default function StatsPage() {
       window.removeEventListener("resize", updateGlobalStatsHeader);
     };
   }, []);
+
+  if (guestRows !== null) {
+    return (
+      <main className="page-shell" style={{ paddingTop: "1rem" }}>
+        <section className="glass-panel" style={{ padding: "1rem" }}>
+          <h1>Player Stats</h1>
+          {guestError ? (
+            <p>Player stats could not be loaded.</p>
+          ) : guestRows.length === 0 ? (
+            <p>No player stats are available for this visit.</p>
+          ) : (
+            <div style={{ overflowX: "auto" }}>
+              <table style={{ width: "100%", textAlign: "left" }}>
+                <caption>Recorded season totals</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Player</th>
+                    <th scope="col">Season</th>
+                    <th scope="col">Goals</th>
+                    <th scope="col">Assists</th>
+                    <th scope="col">Points</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {mapSeasonStatsRows(guestRows).map((row, index) => (
+                    <tr key={`${row.player_id}-${guestRows[index].season}-${index}`}>
+                      <th scope="row">{row.name}</th>
+                      <td>{guestRows[index].season}</td>
+                      <td>{row.goals}</td>
+                      <td>{row.assists}</td>
+                      <td>{row.points}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      </main>
+    );
+  }
 
   if (!selectedTeam) {
     return (
